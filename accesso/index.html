@@ -7,10 +7,70 @@
 <title>Accesso Palestra - Pro Loco Molini di Triora</title>
 <style>
 :root{--bg:#0f172a;--card:#111827;--text:#f8fafc;--muted:#94a3b8;--ok:#22c55e;--warn:#f59e0b;--danger:#ef4444}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(180deg,#0f172a,#111827);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);display:flex;align-items:center;justify-content:center;padding:24px}.wrap{width:100%;max-width:520px}.brand{text-align:center;margin-bottom:22px}.icon{width:72px;height:72px;border-radius:22px;margin:0 auto 14px;display:grid;place-items:center;background:linear-gradient(135deg,#0284c7,#38bdf8);font-size:34px}h1{font-size:26px;margin:0 0 8px}.sub{color:var(--muted);font-size:15px;line-height:1.45}.card{background:rgba(17,24,39,.92);border:1px solid rgba(148,163,184,.16);border-radius:28px;padding:26px;box-shadow:0 24px 70px rgba(0,0,0,.35)}.label{text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:var(--muted);font-weight:700;text-align:center}.code{text-align:center;font-weight:800;font-size:clamp(52px,16vw,82px);letter-spacing:.12em;margin:12px 0 18px;line-height:1}.status{text-align:center;font-size:14px;font-weight:700;margin-bottom:18px}.ok{color:var(--ok)}.warn{color:var(--warn)}.danger{color:var(--danger)}button{width:100%;border:0;border-radius:16px;padding:15px 18px;font-size:16px;font-weight:800;background:linear-gradient(135deg,#0284c7,#38bdf8);color:white}button:disabled{opacity:.45}.meta{margin-top:20px;padding-top:18px;border-top:1px solid rgba(148,163,184,.16);display:grid;gap:12px}.row{display:flex;justify-content:space-between;gap:18px;font-size:13px}.row span:first-child{color:var(--muted)}.change-note{text-align:center;color:#cbd5e1;font-size:13px;line-height:1.45;padding-top:2px}.notice{margin-top:18px;padding:14px 16px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.22);border-radius:16px;color:#fde68a;font-size:13px;line-height:1.5}.closed{display:none;margin:0 0 18px;padding:18px;border-radius:18px;background:rgba(239,68,68,.13);border:1px solid rgba(239,68,68,.45);color:#fecaca;text-align:center;font-weight:800;font-size:18px}.weather-alert{display:none;margin:0 0 18px;padding:18px;border-radius:18px;background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.65);color:#fef3c7;text-align:center;line-height:1.45}.weather-alert strong{display:block;color:#fbbf24;font-size:18px;margin-bottom:8px}.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
+
+/* Tema natalizio temporaneo */
+.christmas body{background:radial-gradient(ellipse at top,#194638 0%,#102b28 38%,#0f172a 85%);padding-top:56px}
+.christmas .icon{background:linear-gradient(135deg,#a51d35,#e04448);box-shadow:0 0 24px #e0444855}
+.christmas .card{border-color:#d6b66a80;box-shadow:0 24px 70px #0007,0 0 30px #d6b66a15}
+.christmas .wrap{position:relative;z-index:2}
+.christmas button{background:linear-gradient(135deg,#a51d35,#d43848)}
+.xmas-decor{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.xmas-lights{position:absolute;top:0;left:0;width:100%;height:44px;display:flex;justify-content:space-around;align-items:flex-start;border-top:3px solid #28503b;padding:3px 4px 0}
+.xmas-lights i{display:block;width:11px;height:20px;margin-top:var(--dip);border-radius:45% 45% 55% 55%;background:var(--bulb);box-shadow:0 0 14px 3px var(--bulb);position:relative;animation:xmasGlow 3s ease-in-out infinite alternate;animation-delay:var(--delay)}
+.xmas-lights i:before{content:'';position:absolute;left:3px;top:-5px;width:5px;height:6px;background:#385542;border-radius:2px}
+.xmas-flake{position:absolute;top:-32px;left:var(--left);color:#fff;font-size:var(--size);opacity:.7;animation:xmasFall var(--duration) linear infinite;animation-delay:var(--delay);will-change:transform}
+.xmas-greeting{color:#f5d992;font-size:15px;font-weight:700;letter-spacing:.03em;margin-top:12px}
+@keyframes xmasFall{from{transform:translate3d(0,0,0) rotate(0)}to{transform:translate3d(var(--drift),calc(100vh + 65px),0) rotate(260deg)}}
+@keyframes xmasGlow{from{opacity:.55}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.xmas-lights i{animation:none}.xmas-flake{animation:none;top:var(--static-top)}}
 </style></head><body><main class="wrap"><section class="brand"><div class="icon">🏋️</div><h1>Palestra Pro Loco</h1><div class="sub">Molini di Triora<br>Codice di accesso</div></section><section class="card"><div id="closed" class="closed"></div><div id="weatherAlert" class="weather-alert"></div><div class="label">Combinazione attuale</div><div id="code" class="code">••••</div><div id="status" class="status warn">Caricamento…</div><button id="copyBtn" disabled>Copia codice</button><div class="meta"><div class="row"><span>Ultimo aggiornamento</span><strong id="updated">—</strong></div><div class="change-note">⚠️ Il codice di accesso può cambiare in qualsiasi momento.</div></div><div class="notice">🔒 Il codice è riservato agli utenti autorizzati della palestra. Non condividerlo con persone esterne.</div></section><div class="footer">Pro Loco Molini di Triora • Accesso palestra</div></main><script>
 const codeEl=document.getElementById('code'),statusEl=document.getElementById('status'),copyBtn=document.getElementById('copyBtn'),updatedEl=document.getElementById('updated'),closedEl=document.getElementById('closed'),weatherAlertEl=document.getElementById('weatherAlert');let currentCode=null;
 function fmtDate(v){if(!v)return '—';const d=new Date(v);if(Number.isNaN(d.getTime()))return v;return new Intl.DateTimeFormat('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'}).format(d)}
 function renderAlert(alert){weatherAlertEl.style.display='none';weatherAlertEl.innerHTML='';if(!alert)return;const now=Date.now(),start=new Date(alert.startsAt).getTime(),end=new Date(alert.endsAt).getTime();if(Number.isNaN(start)||Number.isNaN(end)||now<start||now>=end)return;weatherAlertEl.innerHTML='<strong>⚠️ '+(alert.title||'AVVISO')+'</strong><span>'+(alert.message||'')+'</span>';weatherAlertEl.style.display='block'}
 async function loadCode(){try{const res=await fetch('../data/access-code.json?v='+Date.now(),{cache:'no-store'});if(!res.ok)throw new Error();const data=await res.json();updatedEl.textContent=fmtDate(data.updated);renderAlert(data.alert);const now=Date.now(),closedFrom=data.closedFrom?new Date(data.closedFrom).getTime():NaN,closedUntil=data.closedUntil?new Date(data.closedUntil).getTime():NaN;const isScheduledClosed=Number.isFinite(closedFrom)&&now>=closedFrom&&(!Number.isFinite(closedUntil)||now<closedUntil);const isClosed=data.status==='closed'||isScheduledClosed;if(isClosed){currentCode=null;closedEl.style.display='block';closedEl.textContent='PALESTRA CHIUSA'+((data.closedMessage||data.message)?' — '+(data.closedMessage||data.message):'');document.querySelector('.label').style.display='none';document.querySelector('.sub').innerHTML='Molini di Triora<br>Avviso palestra';document.querySelector('.meta').style.display='none';document.querySelector('.notice').style.display='none';codeEl.style.display='none';statusEl.textContent='Accesso temporaneamente non disponibile';statusEl.className='status danger';copyBtn.style.display='none';return}closedEl.style.display='none';document.querySelector('.label').style.display='block';document.querySelector('.sub').innerHTML='Molini di Triora<br>Codice di accesso';document.querySelector('.meta').style.display='grid';document.querySelector('.notice').style.display='block';codeEl.style.display='block';copyBtn.style.display='block';currentCode=data.code;if(currentCode){codeEl.textContent=currentCode;statusEl.textContent='● Codice attivo';statusEl.className='status ok';copyBtn.disabled=false}else{codeEl.textContent='••••';statusEl.textContent='Codice non ancora impostato';statusEl.className='status warn';copyBtn.disabled=true}}catch(e){codeEl.textContent='••••';statusEl.textContent='Codice non disponibile';statusEl.className='status danger';copyBtn.disabled=true;weatherAlertEl.style.display='none'}}
 copyBtn.addEventListener('click',async()=>{if(!currentCode)return;try{await navigator.clipboard.writeText(String(currentCode));copyBtn.textContent='✓ Codice copiato';setTimeout(()=>copyBtn.textContent='Copia codice',1500)}catch{window.prompt('Copia il codice:',currentCode)}});loadCode();setInterval(loadCode,60000);
-</script></body></html>
+</script>
+<script>
+(function(){
+  const start=Date.parse('2026-12-10T00:00:00+01:00');
+  const end=Date.parse('2027-01-08T00:00:00+01:00');
+  let decor=null,greeting=null;
+  function refreshChristmas(){
+    const active=Date.now()>=start&&Date.now()<end;
+    if(active&&!decor){
+      document.documentElement.classList.add('christmas');
+      decor=document.createElement('div');decor.className='xmas-decor';decor.setAttribute('aria-hidden','true');
+      const lights=document.createElement('div');lights.className='xmas-lights';
+      const colors=['#ff5353','#ffd36b','#54df98','#65b8ff'];
+      for(let i=0;i<24;i++){
+        const bulb=document.createElement('i');
+        bulb.style.setProperty('--bulb',colors[i%colors.length]);
+        bulb.style.setProperty('--dip',Math.round(5+10*Math.abs(Math.sin(i*.65)))+'px');
+        bulb.style.setProperty('--delay',-(i%7)*.4+'s');lights.append(bulb);
+      }
+      decor.append(lights);
+      for(let i=0;i<42;i++){
+        const flake=document.createElement('span');flake.className='xmas-flake';flake.textContent=i%3===0?'❄':'•';
+        const duration=8+Math.random()*13;
+        flake.style.setProperty('--left',Math.random()*100+'%');
+        flake.style.setProperty('--size',8+Math.random()*17+'px');
+        flake.style.setProperty('--duration',duration+'s');
+        flake.style.setProperty('--delay',-Math.random()*duration+'s');
+        flake.style.setProperty('--drift',(Math.random()*100-50)+'px');
+        flake.style.setProperty('--static-top',Math.random()*100+'%');
+        decor.append(flake);
+      }
+      document.body.prepend(decor);
+      greeting=document.createElement('div');greeting.className='xmas-greeting';greeting.textContent='🎄 Buone Feste dalla Pro Loco! 🎄';
+      document.querySelector('.brand').append(greeting);
+    }else if(!active&&decor){
+      decor.remove();greeting.remove();decor=null;greeting=null;
+      document.documentElement.classList.remove('christmas');
+    }
+  }
+  refreshChristmas();
+  setInterval(refreshChristmas,1000);
+  document.addEventListener('visibilitychange',refreshChristmas);
+})();
+</script>
+</body></html>
