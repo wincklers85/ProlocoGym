@@ -23,6 +23,31 @@
 @keyframes xmasFall{from{transform:translate3d(0,0,0) rotate(0)}to{transform:translate3d(var(--drift),calc(100vh + 65px),0) rotate(260deg)}}
 @keyframes xmasGlow{from{opacity:.55}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.xmas-lights i{animation:none}.xmas-flake{animation:none;top:var(--static-top)}}
+
+/* Estensioni festive 2026 */
+.christmas .wrap{z-index:3}
+.christmas body{padding-bottom:44px}
+.xmas-lights.bottom{top:auto;bottom:0;transform:rotate(180deg)}
+.xmas-lights.side{width:44px;height:100%;top:0;flex-direction:column;align-items:center;border-top:0;border-left:3px solid #28503b;padding:4px 0}
+.xmas-lights.side.right{left:auto;right:0;transform:rotate(180deg)}
+.xmas-lights.side i{width:17px;height:10px;margin:0}
+.xmas-lights.side i:before{left:-4px;top:3px;width:5px;height:4px}
+.xmas-banner{text-align:center;margin:0 0 16px;color:#ffe4a3}
+.xmas-banner h2{font-size:clamp(19px,5vw,27px);margin:0 0 8px;text-shadow:0 2px 12px #f4ba6055}
+.xmas-clock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:330px;margin:auto}
+.xmas-clock div{background:#10231f;border:1px solid #d6b66a55;border-radius:12px;padding:7px 2px}
+.xmas-clock strong{display:block;font-size:clamp(20px,6vw,30px);font-variant-numeric:tabular-nums;color:#fff}
+.xmas-clock small{font-size:10px;color:#f5d992}
+.xmas-elf{position:absolute;top:var(--y);font-size:clamp(35px,8vw,64px);filter:drop-shadow(0 3px 4px #0007);animation:elfPeek 5s ease-in-out both;left:0;--off:-110%;--in:12%;--tilt:18deg}
+.xmas-elf.right{left:auto;right:0;--off:110%;--in:-12%;--tilt:-18deg}
+@keyframes elfPeek{0%,100%{transform:translateX(var(--off))}25%,72%{transform:translateX(var(--in)) rotate(var(--tilt))}}
+.xmas-spark{position:absolute;left:var(--x);top:var(--y);width:5px;height:5px;border-radius:50%;background:var(--c);box-shadow:0 0 7px var(--c);animation:burst 1.8s ease-out both}
+@keyframes burst{0%{transform:translate(0,0) scale(.5);opacity:0}12%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.15);opacity:0}}
+.christmas.newyear body{background:radial-gradient(ellipse at top,#31234e,#101629 65%,#080d19)}
+.christmas.newyear .card{border-color:#e8c66c}
+.christmas.celebrate .xmas-banner h2{color:#fff3c6;text-shadow:0 0 18px #f6b94d}
+@media(max-width:600px){.xmas-lights.side{width:15px}.xmas-lights.side i{width:9px;height:7px}.christmas body{padding-left:19px;padding-right:19px}}
+@media(prefers-reduced-motion:reduce){.xmas-elf,.xmas-spark{display:none}}
 </style></head><body><main class="wrap"><section class="brand"><div class="icon">🏋️</div><h1>Palestra Pro Loco</h1><div class="sub">Molini di Triora<br>Codice di accesso</div></section><section class="card"><div id="closed" class="closed"></div><div id="weatherAlert" class="weather-alert"></div><div class="label">Combinazione attuale</div><div id="code" class="code">••••</div><div id="status" class="status warn">Caricamento…</div><button id="copyBtn" disabled>Copia codice</button><div class="meta"><div class="row"><span>Ultimo aggiornamento</span><strong id="updated">—</strong></div><div class="change-note">⚠️ Il codice di accesso può cambiare in qualsiasi momento.</div></div><div class="notice">🔒 Il codice è riservato agli utenti autorizzati della palestra. Non condividerlo con persone esterne.</div></section><div class="footer">Pro Loco Molini di Triora • Accesso palestra</div></main><script>
 const codeEl=document.getElementById('code'),statusEl=document.getElementById('status'),copyBtn=document.getElementById('copyBtn'),updatedEl=document.getElementById('updated'),closedEl=document.getElementById('closed'),weatherAlertEl=document.getElementById('weatherAlert');let currentCode=null;
 function fmtDate(v){if(!v)return '—';const d=new Date(v);if(Number.isNaN(d.getTime()))return v;return new Intl.DateTimeFormat('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'}).format(d)}
@@ -30,47 +55,49 @@ function renderAlert(alert){weatherAlertEl.style.display='none';weatherAlertEl.i
 async function loadCode(){try{const res=await fetch('../data/access-code.json?v='+Date.now(),{cache:'no-store'});if(!res.ok)throw new Error();const data=await res.json();updatedEl.textContent=fmtDate(data.updated);renderAlert(data.alert);const now=Date.now(),closedFrom=data.closedFrom?new Date(data.closedFrom).getTime():NaN,closedUntil=data.closedUntil?new Date(data.closedUntil).getTime():NaN;const isScheduledClosed=Number.isFinite(closedFrom)&&now>=closedFrom&&(!Number.isFinite(closedUntil)||now<closedUntil);const isClosed=data.status==='closed'||isScheduledClosed;if(isClosed){currentCode=null;closedEl.style.display='block';closedEl.textContent='PALESTRA CHIUSA'+((data.closedMessage||data.message)?' — '+(data.closedMessage||data.message):'');document.querySelector('.label').style.display='none';document.querySelector('.sub').innerHTML='Molini di Triora<br>Avviso palestra';document.querySelector('.meta').style.display='none';document.querySelector('.notice').style.display='none';codeEl.style.display='none';statusEl.textContent='Accesso temporaneamente non disponibile';statusEl.className='status danger';copyBtn.style.display='none';return}closedEl.style.display='none';document.querySelector('.label').style.display='block';document.querySelector('.sub').innerHTML='Molini di Triora<br>Codice di accesso';document.querySelector('.meta').style.display='grid';document.querySelector('.notice').style.display='block';codeEl.style.display='block';copyBtn.style.display='block';currentCode=data.code;if(currentCode){codeEl.textContent=currentCode;statusEl.textContent='● Codice attivo';statusEl.className='status ok';copyBtn.disabled=false}else{codeEl.textContent='••••';statusEl.textContent='Codice non ancora impostato';statusEl.className='status warn';copyBtn.disabled=true}}catch(e){codeEl.textContent='••••';statusEl.textContent='Codice non disponibile';statusEl.className='status danger';copyBtn.disabled=true;weatherAlertEl.style.display='none'}}
 copyBtn.addEventListener('click',async()=>{if(!currentCode)return;try{await navigator.clipboard.writeText(String(currentCode));copyBtn.textContent='✓ Codice copiato';setTimeout(()=>copyBtn.textContent='Copia codice',1500)}catch{window.prompt('Copia il codice:',currentCode)}});loadCode();setInterval(loadCode,60000);
 </script>
+
 <script>
 (function(){
-  const start=Date.parse('2026-12-10T00:00:00+01:00');
-  const end=Date.parse('2027-01-08T00:00:00+01:00');
-  let decor=null,greeting=null;
-  function refreshChristmas(){
-    const active=Date.now()>=start&&Date.now()<end;
-    if(active&&!decor){
-      document.documentElement.classList.add('christmas');
-      decor=document.createElement('div');decor.className='xmas-decor';decor.setAttribute('aria-hidden','true');
-      const lights=document.createElement('div');lights.className='xmas-lights';
-      const colors=['#ff5353','#ffd36b','#54df98','#65b8ff'];
-      for(let i=0;i<24;i++){
-        const bulb=document.createElement('i');
-        bulb.style.setProperty('--bulb',colors[i%colors.length]);
-        bulb.style.setProperty('--dip',Math.round(5+10*Math.abs(Math.sin(i*.65)))+'px');
-        bulb.style.setProperty('--delay',-(i%7)*.4+'s');lights.append(bulb);
-      }
-      decor.append(lights);
-      for(let i=0;i<42;i++){
-        const flake=document.createElement('span');flake.className='xmas-flake';flake.textContent=i%3===0?'❄':'•';
-        const duration=8+Math.random()*13;
-        flake.style.setProperty('--left',Math.random()*100+'%');
-        flake.style.setProperty('--size',8+Math.random()*17+'px');
-        flake.style.setProperty('--duration',duration+'s');
-        flake.style.setProperty('--delay',-Math.random()*duration+'s');
-        flake.style.setProperty('--drift',(Math.random()*100-50)+'px');
-        flake.style.setProperty('--static-top',Math.random()*100+'%');
-        decor.append(flake);
-      }
-      document.body.prepend(decor);
-      greeting=document.createElement('div');greeting.className='xmas-greeting';greeting.textContent='🎄 Buone Feste dalla Pro Loco! 🎄';
-      document.querySelector('.brand').append(greeting);
-    }else if(!active&&decor){
-      decor.remove();greeting.remove();decor=null;greeting=null;
-      document.documentElement.classList.remove('christmas');
-    }
-  }
-  refreshChristmas();
-  setInterval(refreshChristmas,1000);
-  document.addEventListener('visibilitychange',refreshChristmas);
+ const date=s=>Date.parse(s+'T00:00:00+01:00');
+ const start=date('2026-12-10'),christmas=date('2026-12-25'),boxing=date('2026-12-26'),eve=date('2026-12-31'),newYear=date('2027-01-01'),jan2=date('2027-01-02'),end=date('2027-01-08');
+ const root=document.documentElement, reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const colors=['#ff5353','#ffd36b','#54df98','#65b8ff','#e994ff'];
+ let decor=null,banner=null,mode='',nextElf=0,nextBurst=0;
+ function phase(t){return t<start||t>=end?'off':t<christmas?'waiting':t<boxing?'christmas':t<eve?'holidays':t<newYear?'eve':t<jan2?'newyear':'january'}
+ function make(tag,cls,parent){const n=document.createElement(tag);n.className=cls;if(parent)parent.append(n);return n}
+ function prop(n,k,v){n.style.setProperty(k,v)}
+ function setup(){
+   decor=make('div','xmas-decor');decor.setAttribute('aria-hidden','true');document.body.prepend(decor);
+   for(const side of ['top','bottom','side left','side right']){
+     const lights=make('div','xmas-lights '+side,decor);
+     for(let i=0;i<(side.includes('side')?18:24);i++){const b=make('i','',lights);prop(b,'--bulb',colors[i%colors.length]);prop(b,'--dip',5+10*Math.abs(Math.sin(i*.65))+'px');prop(b,'--delay',-(i%7)*.4+'s')}
+   }
+   for(let i=0;i<32;i++){const f=make('span','xmas-flake',decor);f.textContent=i%3===0?'❄':'•';const d=8+Math.random()*13;prop(f,'--left',Math.random()*100+'%');prop(f,'--size',8+Math.random()*14+'px');prop(f,'--duration',d+'s');prop(f,'--delay',-Math.random()*d+'s');prop(f,'--drift',Math.random()*100-50+'px');prop(f,'--static-top',Math.random()*100+'%')}
+   banner=make('section','xmas-banner');document.querySelector('.wrap').prepend(banner);
+ }
+ function change(p){
+   mode=p;
+   root.classList.toggle('christmas',p!=='off');
+   root.classList.toggle('newyear',p==='eve'||p==='newyear'||p==='january');
+   root.classList.toggle('celebrate',p==='christmas'||p==='newyear');
+   if(p==='off'){decor?.remove();banner?.remove();decor=banner=null;return}
+   if(!decor)setup();
+   decor.querySelectorAll('.xmas-spark,.xmas-elf').forEach(n=>n.remove());
+   decor.querySelectorAll('.xmas-flake').forEach(n=>n.hidden=p==='eve'||p==='newyear');
+   const titles={waiting:'🎄 Conto alla rovescia a Natale',christmas:'🎅 ✨ Buon Natale! ✨ 🎄',holidays:'🎄 Buone Feste dalla Pro Loco!',eve:'🎆 Buone Feste! Verso il 2027 🎆',newyear:'🎆 Buon Anno Nuovo! 2027 🎆',january:'✨ Buon Anno 2027! ✨'};
+   banner.replaceChildren();make('h2','',banner).textContent=titles[p];
+   if(p==='waiting'||p==='eve'){const clock=make('div','xmas-clock',banner);for(const label of ['Giorni','Ore','Minuti','Secondi']){const cell=make('div','',clock);make('strong','',cell).textContent='00';make('small','',cell).textContent=label}}
+   nextElf=Date.now()+2500;nextBurst=Date.now();
+ }
+ function elf(){const e=make('span','xmas-elf '+(Math.random()<.5?'right':''),decor);e.textContent=Math.random()<.5?'🧝‍♂️':'🧝‍♀️';prop(e,'--y',18+Math.random()*62+'%');setTimeout(()=>e.remove(),5100)}
+ function burst(){const x=(Math.random()<.5?8+Math.random()*18:74+Math.random()*18)+'%',y=8+Math.random()*70+'%',c=colors[Math.floor(Math.random()*colors.length)];for(let i=0;i<25;i++){const s=make('i','xmas-spark',decor),a=i*Math.PI*2/25,r=35+Math.random()*85;prop(s,'--x',x);prop(s,'--y',y);prop(s,'--c',c);prop(s,'--dx',Math.cos(a)*r+'px');prop(s,'--dy',Math.sin(a)*r+'px');setTimeout(()=>s.remove(),1900)}}
+ function tick(){const t=Date.now(),p=phase(t);if(p!==mode)change(p);if(p==='off')return;
+   if(p==='waiting'||p==='eve'){let seconds=Math.max(0,Math.ceil(((p==='waiting'?christmas:newYear)-t)/1000));const vals=[Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60];banner.querySelectorAll('.xmas-clock strong').forEach((n,i)=>n.textContent=String(vals[i]).padStart(2,'0'))}
+   if(document.hidden||reduced.matches)return;
+   if((p==='waiting'||p==='christmas'||p==='holidays')&&t>=nextElf){elf();nextElf=t+10000+Math.random()*14000}
+   if((p==='eve'||p==='newyear'||p==='christmas')&&t>=nextBurst){burst();nextBurst=t+(p==='christmas'?4500:1600)}
+ }
+ tick();setInterval(tick,250);document.addEventListener('visibilitychange',tick);
 })();
 </script>
 </body></html>
