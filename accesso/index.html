@@ -48,7 +48,41 @@
 .christmas.celebrate .xmas-banner h2{color:#fff3c6;text-shadow:0 0 18px #f6b94d}
 @media(max-width:600px){.xmas-lights.side{width:15px}.xmas-lights.side i{width:9px;height:7px}.christmas body{padding-left:19px;padding-right:19px}}
 @media(prefers-reduced-motion:reduce){.xmas-elf,.xmas-spark{display:none}}
-</style></head><body><main class="wrap"><section class="brand"><div class="icon">🏋️</div><h1>Palestra Pro Loco</h1><div class="sub">Molini di Triora<br>Codice di accesso</div></section><section class="card"><div id="closed" class="closed"></div><div id="weatherAlert" class="weather-alert"></div><div class="label">Combinazione attuale</div><div id="code" class="code">••••</div><div id="status" class="status warn">Caricamento…</div><button id="copyBtn" disabled>Copia codice</button><div class="meta"><div class="row"><span>Ultimo aggiornamento</span><strong id="updated">—</strong></div><div class="change-note">⚠️ Il codice di accesso può cambiare in qualsiasi momento.</div></div><div class="notice">🔒 Il codice è riservato agli utenti autorizzati della palestra. Non condividerlo con persone esterne.</div></section><div class="footer">Pro Loco Molini di Triora • Accesso palestra</div></main><script>
+
+/* Interfaccia accessibile e responsive */
+body{padding-top:76px;padding-bottom:32px}
+.christmas body{padding-top:92px}
+.wrap{max-width:560px}
+.brand .sub{line-height:1.55}
+.card{padding:clamp(20px,5vw,32px)}
+.code{font-variant-numeric:tabular-nums;letter-spacing:.13em}
+button{cursor:pointer;min-height:44px}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #fbbf24;outline-offset:3px}
+.admin-trigger{position:fixed;top:14px;right:max(14px,env(safe-area-inset-right));z-index:5;width:auto;min-height:44px;padding:10px 15px;background:#1e293b!important;border:1px solid #64748b;font-size:13px;border-radius:12px}
+.christmas .admin-trigger{top:48px}
+.secondary-card{margin-top:16px;padding:20px;border:1px solid #475569;border-radius:22px;background:#111827e8}
+.secondary-card h2{font-size:18px;margin:0 0 8px}
+.secondary-card p,dialog p{font-size:14px;line-height:1.6;color:#cbd5e1;margin:8px 0 14px}
+.secondary-card button,.secondary-action{background:#1e293b!important;border:1px solid #64748b;color:#f8fafc}
+dialog{width:min(92vw,480px);max-height:85dvh;overflow:auto;background:#111827;color:#f8fafc;border:1px solid #64748b;border-radius:22px;padding:24px;box-shadow:0 24px 80px #0009;z-index:10}
+dialog::backdrop{background:#020617bd}
+dialog h2{margin:0 0 12px;font-size:22px}
+dialog label{display:block;color:#e2e8f0;font-size:14px;font-weight:600;margin:12px 0 6px}
+dialog textarea,dialog input{width:100%;border:1px solid #64748b;background:#0f172a;color:white;border-radius:12px;padding:12px;font:inherit}
+dialog textarea{min-height:110px;resize:vertical}
+dialog a.action{display:block;text-decoration:none;background:#0284c7;color:white;padding:13px 15px;border-radius:12px;font-weight:700;text-align:center;margin:10px 0}
+dialog .secondary-action{margin-top:10px}
+dialog .small{font-size:12px;color:#cbd5e1}
+@media(max-width:600px){.admin-trigger{right:18px}.christmas body{padding-top:104px}}
+</style></head><body><button class="admin-trigger" id="adminOpen" type="button" aria-haspopup="dialog">⚙ Area admin</button><main class="wrap"><section class="brand"><div class="icon">🏋️</div><h1>Palestra Pro Loco</h1><div class="sub">Molini di Triora<br>Codice di accesso</div></section><section class="card"><div id="closed" class="closed"></div><div id="weatherAlert" class="weather-alert"></div><div class="label">Combinazione attuale</div><div id="code" class="code">••••</div><div id="status" class="status warn">Caricamento…</div><button id="copyBtn" disabled>Copia codice</button><div class="meta"><div class="row"><span>Ultimo aggiornamento</span><strong id="updated">—</strong></div><div class="change-note">⚠️ Il codice di accesso può cambiare in qualsiasi momento.</div></div><div class="notice">🔒 Il codice è riservato agli utenti autorizzati della palestra. Non condividerlo con persone esterne.</div></section><section class="secondary-card"><h2>Hai un suggerimento?</h2><p>Segnala un problema o lascia un commento per la Pro Loco.</p><button id="feedbackOpen" type="button" aria-haspopup="dialog">Lascia un commento</button></section><div class="footer">Pro Loco Molini di Triora • Accesso palestra</div></main>
+<dialog id="adminDialog" aria-labelledby="adminTitle"><h2 id="adminTitle">Area amministratore</h2><p>Gestisci la pagina usando il tuo account GitHub autorizzato. L'accesso è verificato da GitHub.</p><a class="action" href="https://github.com/wincklers85/ProlocoGym/edit/main/data/access-code.json" target="_blank" rel="noopener noreferrer">Modifica codice di accesso</a><p class="small">Modifica soltanto i campi <code>code</code> e <code>updated</code>, poi conferma con Commit changes. Il codice sarà aggiornato per tutti dopo la pubblicazione.</p><a class="action" href="https://github.com/wincklers85/ProlocoGym/issues?q=is%3Aissue" target="_blank" rel="noopener noreferrer">Leggi e gestisci commenti</a><p class="small">GitHub Pages non fornisce a questa pagina un registro individuale degli accessi, IP e browser.</p><button class="secondary-action" data-close="adminDialog" type="button">Chiudi</button></dialog>
+<dialog id="feedbackDialog" aria-labelledby="feedbackTitle"><h2 id="feedbackTitle">Lascia un commento</h2><p>Il commento verrà inviato tramite GitHub. È richiesto un account gratuito e la segnalazione sarà pubblica. Non inserire dati personali, codici o informazioni riservate.</p><form id="feedbackForm"><label for="feedbackText">Il tuo commento</label><textarea id="feedbackText" maxlength="1200" required placeholder="Scrivi un suggerimento o segnala un problema…"></textarea><button type="submit">Continua su GitHub</button></form><button class="secondary-action" data-close="feedbackDialog" type="button">Annulla</button></dialog>
+<script>
+document.getElementById('adminOpen').onclick=()=>document.getElementById('adminDialog').showModal();
+document.getElementById('feedbackOpen').onclick=()=>document.getElementById('feedbackDialog').showModal();
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.close).close());
+document.getElementById('feedbackForm').addEventListener('submit',e=>{e.preventDefault();const comment=document.getElementById('feedbackText').value.trim();if(!comment)return;const url='https://github.com/wincklers85/ProlocoGym/issues/new?title='+encodeURIComponent('Commento palestra')+'&body='+encodeURIComponent(comment);window.location.assign(url)});
+</script><script>
 const codeEl=document.getElementById('code'),statusEl=document.getElementById('status'),copyBtn=document.getElementById('copyBtn'),updatedEl=document.getElementById('updated'),closedEl=document.getElementById('closed'),weatherAlertEl=document.getElementById('weatherAlert');let currentCode=null;
 function fmtDate(v){if(!v)return '—';const d=new Date(v);if(Number.isNaN(d.getTime()))return v;return new Intl.DateTimeFormat('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'}).format(d)}
 function renderAlert(alert){weatherAlertEl.style.display='none';weatherAlertEl.innerHTML='';if(!alert)return;const now=Date.now(),start=new Date(alert.startsAt).getTime(),end=new Date(alert.endsAt).getTime();if(Number.isNaN(start)||Number.isNaN(end)||now<start||now>=end)return;weatherAlertEl.innerHTML='<strong>⚠️ '+(alert.title||'AVVISO')+'</strong><span>'+(alert.message||'')+'</span>';weatherAlertEl.style.display='block'}
